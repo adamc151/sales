@@ -1,61 +1,37 @@
-let TeamMembersModel = require("../models/item.model").teamMembers;
-let express = require("express");
-let router = express.Router();
+import express from "express";
 
-router.get("/getTeam", (req, res) => {
-    TeamMembersModel.find({ shop_id: req.shop_id })
-        .then((teamMembers) => {
-            const myTeam = [];
-            teamMembers.map((member) => {
-                myTeam.push({
-                    name: member.name, id: member.id, shop_id: member.shop_id,
-                });
-            });
+export default ({ TeamMember }) => {
+  const router = express.Router();
 
-            teamMembers.map((item) => {
-                if (item.shop_id !== req.shop_id) {
-                    res.status(500).json({ error: "Something went wrong" });
-                }
-            });
+  router.get("/getTeam", async (req, res) => {
+    const teamMembers = await TeamMember.find({ shop_id: req.shop_id });
+    res.json(teamMembers.map(({ id, name, shop_id }) => ({ id, name, shop_id })));
+  });
 
-            res.json(myTeam);
-        })
-        .catch((err) => {
-            res.status(500).json(err);
-        });
-});
-
-router.post("/addTeamMember", (req, res) => {
+  router.post("/addTeamMember", async (req, res) => {
     if (!req.body) {
-        return res.status(400).send("Request body is missing");
+      return res.status(400).json({ error: "Request body is missing" });
     }
 
-    let model = new TeamMembersModel({ name: req.body.name, shop_id: req.shop_id });
+    await TeamMember.create({ name: req.body.name, shop_id: req.shop_id });
+    res.status(201).json({ message: "Team member added" });
+  });
 
-    model.save().then((doc) => {
-        if (!doc || doc.length === 0) {
-            return res.status(500).send(doc);
-        }
-        res.status(201).send({ message: "Team member added" });
-    }).catch((err) => {
-        res.status(500).json(err);
-    });
-});
-
-router.delete("/deleteTeamMember", (req, res) => {
+  router.delete("/deleteTeamMember", async (req, res) => {
     if (!req.query.id) {
-        return res.status(400).send("missing URL param: id");
+      return res.status(400).json({ error: "missing URL param: id" });
     }
 
-    TeamMembersModel.findOneAndUpdate({
-        _id: req.query.id,
-    }, { shop_id: '' }, { new: true })
-        .then((doc) => {
-            res.json(doc);
-        })
-        .catch((err) => {
-            res.status(500).json(err);
-        });
-});
+    const teamMember = await TeamMember.findOneAndUpdate(
+      { _id: req.query.id, shop_id: req.shop_id },
+      { shop_id: "" },
+      { returnDocument: "after" }
+    );
+    if (!teamMember) {
+      return res.status(404).json({ error: "Team member not found" });
+    }
+    res.json(teamMember);
+  });
 
-module.exports = router;
+  return router;
+};

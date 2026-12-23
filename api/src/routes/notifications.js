@@ -1,52 +1,30 @@
-let NotificationsModel = require("../models/item.model").notifications;
-let express = require("express");
-let router = express.Router();
+import express from "express";
 
-router.get("/notifications", (req, res) => {
-    if (req.isOwner) {
-        NotificationsModel.find({ shop_id: req.shop_id })
-            .then((doc) => {
-                res.json(doc);
-            })
-            .catch((err) => {
-                res.status(500).json(err);
-            });
-    } else {
-        res.status(500).json({ error: "Not Authorized Account" });
-    }
-});
+const ownerOnly = (req, res, next) => {
+  if (!req.isOwner) {
+    return res.status(403).json({ error: "Not Authorized Account" });
+  }
+  next();
+};
 
-router.post("/addNotification", (req, res) => {
+export default ({ Notification }) => {
+  const router = express.Router();
+
+  router.get("/notifications", ownerOnly, async (req, res) => {
+    res.json(await Notification.find({ shop_id: req.shop_id }));
+  });
+
+  router.post("/addNotification", async (req, res) => {
     if (!req.body) {
-        return res.status(400).send("Request body is missing");
+      return res.status(400).json({ error: "Request body is missing" });
     }
 
-    let model = new NotificationsModel({ ...req.body, shop_id: req.shop_id });
-    model
-        .save()
-        .then((doc) => {
-            if (!doc || doc.length === 0) {
-                return res.status(500).send(doc);
-            }
-            res.status(201).send(doc);
-        })
-        .catch((err) => {
-            res.status(500).json(err);
-        });
-});
+    res.status(201).json(await Notification.create({ ...req.body, shop_id: req.shop_id }));
+  });
 
-router.delete("/clearNotifications", (req, res) => {
-    if (req.isOwner) {
-        NotificationsModel.deleteMany({ shop_id: req.shop_id })
-            .then((doc) => {
-                res.json(doc);
-            })
-            .catch((err) => {
-                res.status(500).json(err);
-            });
-    } else {
-        res.status(500).json({ error: "Not Authorized Account" });
-    }
-});
+  router.delete("/clearNotifications", ownerOnly, async (req, res) => {
+    res.json(await Notification.deleteMany({ shop_id: req.shop_id }));
+  });
 
-module.exports = router;
+  return router;
+};

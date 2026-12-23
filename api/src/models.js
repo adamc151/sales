@@ -1,31 +1,6 @@
-let mongoose = require("mongoose");
-const keys = require("../keys");
+import mongoose from "mongoose";
 
-const MONGO_USERNAME = keys.mongoUsername;
-const MONGO_PASSWORD = keys.mongoPassword;
-const MONGO_HOSTNAME = keys.mongoHostname;
-const MONGO_PORT = keys.mongoPort;
-const MONGO_DB = keys.mongoDatabase;
-const MONGO_PROD = keys.mongoProd;
-const ATLAS_PASSWORD = keys.atlasPassword;
-const ATLAS_USERNAME = keys.atlasUsername;
-const ATLAS_HOSTNAME = keys.atlasHostname;
-let url = "";
-
-if (MONGO_PROD == "Atlas") {
-  url = `mongodb+srv://${ATLAS_USERNAME}:${ATLAS_PASSWORD}@${ATLAS_HOSTNAME}/${MONGO_DB}?retryWrites=true&w=majority`
-} else if (MONGO_PROD == "true") {
-  url = `mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@${MONGO_HOSTNAME}:${MONGO_PORT}/${MONGO_DB}?authSource=admin`;
-} else {
-  url = `mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongo:${MONGO_PORT}/${MONGO_DB}?authSource=admin`;
-}
-console.log(url);
-
-setInterval(() => {
-  mongoose.connect(url);
-}, 10000);
-
-let itemSchema = new mongoose.Schema(
+const itemSchema = new mongoose.Schema(
   {
     value: {
       type: Number,
@@ -81,7 +56,7 @@ let itemSchema = new mongoose.Schema(
   { collection: "items" }
 );
 
-let tillFloatSchema = new mongoose.Schema(
+const tillFloatSchema = new mongoose.Schema(
   {
     value: {
       type: Number,
@@ -99,7 +74,7 @@ let tillFloatSchema = new mongoose.Schema(
   { collection: "tillFloat" }
 );
 
-let notificationsSchema = new mongoose.Schema(
+const notificationsSchema = new mongoose.Schema(
   {
     message: {
       type: String,
@@ -117,7 +92,7 @@ let notificationsSchema = new mongoose.Schema(
   { collection: "notifications" }
 );
 
-let teamMembersSchema = new mongoose.Schema(
+const teamMembersSchema = new mongoose.Schema(
   {
     shop_id: {
       type: String,
@@ -131,7 +106,7 @@ let teamMembersSchema = new mongoose.Schema(
   { collection: "teamMembers" });
 
 
-let userSchema = new mongoose.Schema(
+const userSchema = new mongoose.Schema(
   {
     email: {
       type: String,
@@ -150,7 +125,7 @@ let userSchema = new mongoose.Schema(
   { collection: "users" }
 );
 
-let voucherSchema = new mongoose.Schema(
+const voucherSchema = new mongoose.Schema(
   {
     type: {
       type: String,
@@ -183,22 +158,11 @@ let voucherSchema = new mongoose.Schema(
   },
   { collection: "vouchers" });
 
-
-let versionSchema = new mongoose.Schema(
-  {
-    version: {
-      type: String,
-      require: true,
-    }
-  },
-  { collection: "version" });
-
-module.exports = {
-  items: mongoose.model("Item", itemSchema),
-  tillFloat: mongoose.model("TillFloat", tillFloatSchema),
-  notifications: mongoose.model("Notifications", notificationsSchema),
-  teamMembers: mongoose.model("TeamMembers", teamMembersSchema),
-  users: mongoose.model("Users", userSchema),
-  vouchers: mongoose.model("Vouchers", voucherSchema),
-  version: mongoose.model("Version", versionSchema),
-};
+export const createModels = (connection) => ({
+  Item: connection.model("Item", itemSchema),
+  TillFloat: connection.model("TillFloat", tillFloatSchema),
+  Notification: connection.model("Notifications", notificationsSchema),
+  TeamMember: connection.model("TeamMembers", teamMembersSchema),
+  User: connection.model("Users", userSchema),
+  Voucher: connection.model("Vouchers", voucherSchema),
+});

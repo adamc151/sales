@@ -1,15 +1,11 @@
-let VouchersModel = require("../models/item.model").vouchers;
-let express = require("express");
-let router = express.Router();
+import express from "express";
 
-router.get("/vouchers", (req, res) => {
-    VouchersModel.find({})
-        .then((doc) => {
-            res.json(doc);
-        })
-        .catch((err) => {
-            res.status(500).json(err);
-        });
-});
+export default ({ Voucher }) => {
+  const router = express.Router();
 
-module.exports = router;
+  router.get("/vouchers", async (req, res) => {
+    res.json(await Voucher.find({}));
+  });
+
+  return router;
+};
