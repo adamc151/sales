@@ -168,6 +168,25 @@ test("staff only see today's items, owners see everything", async () => {
   assert.deepEqual(await values(OWNER_A), [1, 2]);
 });
 
+test("a long sales history is returned complete and in date order", async () => {
+  for (const count of [499, 500, 1001]) {
+    await models.Item.deleteMany({});
+    await models.Item.insertMany(
+      Array.from({ length: count }, (_, i) => ({
+        value: count - i,
+        shop_id: "a",
+        dateTime: new Date(Date.UTC(2020, 0, 1, 0, count - i)),
+      }))
+    );
+
+    const { body } = await request("GET", "/items", { email: OWNER_A });
+    assert.deepEqual(
+      body.map(({ value }) => value),
+      Array.from({ length: count }, (_, i) => i + 1)
+    );
+  }
+});
+
 test("notifications can be added by staff but only read and cleared by the owner", async () => {
   await request("POST", "/addNotification", { email: STAFF_A, body: { message: "Hi" } });
 

@@ -1,16 +1,20 @@
 import express from "express";
+import { streamJsonArray } from "../streamJson.js";
 
 export default ({ Item }) => {
   const router = express.Router();
 
   router.get("/items", async (req, res) => {
     if (req.isOwner) {
-      return res.json(await Item.find({ shop_id: req.shop_id }).sort({ dateTime: 1 }));
+      return streamJsonArray(res, Item.find({ shop_id: req.shop_id }).sort({ dateTime: 1 }));
     }
 
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
-    res.json(await Item.find({ shop_id: req.shop_id, dateTime: { $gt: startOfToday } }));
+    await streamJsonArray(
+      res,
+      Item.find({ shop_id: req.shop_id, dateTime: { $gt: startOfToday } })
+    );
   });
 
   router.post("/additem", async (req, res) => {
