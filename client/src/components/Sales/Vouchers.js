@@ -246,20 +246,26 @@ const Vouchers = (props) => {
         ]);
     };
 
-    const reversedItems = props.data.items && props.data.items.length && props.data.items.slice(0).reverse();
-    const pointer = props.data.items && currentPointer > props.data.items.length ? props.data.items.length : currentPointer;
+    const vouchers = (props.data.items || [])
+        .filter(({ type, paymentStatus }) => type === 'VOUCHER' && paymentStatus === activeSection)
+        .reverse();
 
-    let visibleCount = 0;
+    const showSection = (section) => {
+        setActiveSection(section);
+        setActiveItem(null);
+        setCurrentPointer(INCREMENT);
+    };
+
     let prev;
 
     return (
         <div className={styles.listDesktopWrapper}>
             <div className={styles.listWrapper}>
                 {props.auth.isOwner ? <div className={styles.intervals}>
-                    <span className={`${activeSection === 'pending' ? styles.activePendingInterval : ''} ${styles.interval}`} onClick={() => { setActiveSection('pending') }}>Pending</span>
-                    <span className={`${activeSection === 'paid' ? styles.activePaidInterval : ''} ${styles.interval}`} onClick={() => { setActiveSection('paid') }}>Paid</span>
+                    <span className={`${activeSection === 'pending' ? styles.activePendingInterval : ''} ${styles.interval}`} onClick={() => showSection('pending')}>Pending</span>
+                    <span className={`${activeSection === 'paid' ? styles.activePaidInterval : ''} ${styles.interval}`} onClick={() => showSection('paid')}>Paid</span>
                 </div> : null}
-                {reversedItems ?
+                {vouchers.length ?
                     activeSection === 'pending' && props.data.vouchersTotal && props.data.vouchersTotal.pending &&
                     <div className={styles.pendingTotalsWrapper}>
                         <div className={styles.sectionTextGrey}>Pending Totals</div>
@@ -267,40 +273,34 @@ const Vouchers = (props) => {
                             return <div className={styles.pendindVoucher}><div>{voucher}</div><div>£{props.data.vouchersTotal.pending[voucher].total}</div></div>
                         })}
                     </div> : null}
-                {reversedItems ?
-                    reversedItems.slice(0, pointer).map((item, i) => {
-                        if (item.type !== 'VOUCHER') return;
-                        if (activeSection === 'pending' && item.paymentStatus !== 'pending') return;
-                        if (activeSection === 'paid' && item.paymentStatus !== 'paid') return;
+                {vouchers.slice(0, currentPointer).map((item, i) => {
+                    const current = new Date(item.dateTime);
+                    const isSame = i > 0 && prev && moment(prev).isSame(moment(current), "day");
+                    const isSameMonth = i > 0 && prev && moment(prev).isSame(moment(current), "month");
+                    const date = item.dateTime;
 
-                        const current = new Date(item.dateTime);
-                        const isSame = i > 0 && prev && moment(prev).isSame(moment(current), "day");
-                        const isSameMonth = i > 0 && prev && moment(prev).isSame(moment(current), "month");
-                        const date = item.dateTime;
+                    prev = current;
 
-                        prev = current;
-                        visibleCount++;
-
-                        return (
-                            <Fragment key={`sales_${i}`}>
-                                {(!isSame || visibleCount === 1) && date && (
-                                    <div className={styles.dateHeader} >{moment(date).format("dddd D MMM")}</div>
-                                )}
-                                <ListItem
-                                    {...item}
-                                    history={props.history}
-                                    onDelete={deleteItem}
-                                    setPaymentStatus={setPaymentStatus}
-                                    setActive={() =>
-                                        i === activeItem ? setActiveItem(null) : setActiveItem(i)
-                                    }
-                                    isActive={i === activeItem}
-                                    isOwner={props.auth.isOwner}
-                                />
-                            </Fragment>
-                        );
-                    }) : null}
-                {pointer !== props.data.items.length && <ViewportObserver key={pointer} onIntersect={() => {
+                    return (
+                        <Fragment key={`sales_${i}`}>
+                            {!isSame && date && (
+                                <div className={styles.dateHeader} >{moment(date).format("dddd D MMM")}</div>
+                            )}
+                            <ListItem
+                                {...item}
+                                history={props.history}
+                                onDelete={deleteItem}
+                                setPaymentStatus={setPaymentStatus}
+                                setActive={() =>
+                                    i === activeItem ? setActiveItem(null) : setActiveItem(i)
+                                }
+                                isActive={i === activeItem}
+                                isOwner={props.auth.isOwner}
+                            />
+                        </Fragment>
+                    );
+                })}
+                {currentPointer < vouchers.length && <ViewportObserver key={`${activeSection}_${currentPointer}`} onIntersect={() => {
                     setTimeout(() => { setCurrentPointer(currentPointer + INCREMENT); }, 500);
                 }}>{() => <div style={{ margin: '16px 0' }}>...loading</div>}</ViewportObserver>}
             </div>
