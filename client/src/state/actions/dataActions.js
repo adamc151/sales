@@ -120,6 +120,7 @@ const generate1 = (items, date, interval = "day", team) => {
     CASH: { total: 0, percentage: 0 },
     CARD: { total: 0, percentage: 0 },
     AMEX: { total: 0, percentage: 0 },
+    KLARNA: { total: 0, percentage: 0 },
     OTHER: { total: 0, percentage: 0 },
     VOUCHER: { total: 0, percentage: 0 },
     DAILY: { total: 0, percentage: 0 }
@@ -156,7 +157,7 @@ const generate1 = (items, date, interval = "day", team) => {
       isDate = moment(currentDate).isBetween(moment(date), moment(date).add(1, 'years'), []);
     }
 
-    const validPaymentMethod = items[i].paymentMethod === "CARD" || items[i].paymentMethod === "CASH" || items[i].paymentMethod === "AMEX" || !items[i].paymentMethod;
+    const validPaymentMethod = items[i].paymentMethod === "CARD" || items[i].paymentMethod === "CASH" || items[i].paymentMethod === "AMEX" || items[i].paymentMethod === "KLARNA" || !items[i].paymentMethod;
     const isPendingVoucher = items[i].type === 'VOUCHER' && items[i].paymentStatus === 'pending';
 
     if (items[i].type === 'VOUCHER') {

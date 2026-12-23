@@ -135,3 +135,11 @@
   .voucherTypeSkeleton {
     height: 78px;
   }
+
+.klarnaIcon {
+  background-image: url("../../images/klarna.webp");
+  width: 44px;
+  height: 23px;
+  background-position: center;
+  background-size: cover;
+}

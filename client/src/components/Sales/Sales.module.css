@@ -154,3 +154,11 @@
   justify-content: space-between;
   margin-top: 8px;
 }
+
+.klarnaIcon {
+  background-image: url("../../images/klarna.webp");
+  width: 24px;
+  height: 13px;
+  background-position: center;
+  background-size: cover;
+}

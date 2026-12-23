@@ -150,3 +150,12 @@
   .paymentTypeIcon {
     display: flex;
   }
+
+.klarnaIcon {
+  background-image: url("../../images/klarna.webp");
+  width: 20px;
+  height: 13px;
+  background-position: center;
+  background-size: cover;
+  margin-right: 16px;
+}

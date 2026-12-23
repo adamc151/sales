@@ -45,6 +45,7 @@ const paymentMethodIcons = {
     CASH: <FaMoneyBillAlt color={"#53a957"} size={"28px"} />,
     CARD: <FaCreditCard color={"#d5ad43"} size={"20px"} />,
     AMEX: <FaCcAmex color={"#016fcf"} size={"24px"} />,
+    KLARNA: <div className={styles.klarnaIcon} />,
 };
 
 const MyDatePicker = ({ date, setDate }) => {
@@ -202,7 +203,7 @@ const AddItemNew = (props) => {
                     setSubSubVoucherType(rest)
                 }
 
-                if (paymentMethod !== 'CASH' && paymentMethod !== 'CARD' && paymentMethod !== 'AMEX' && type !== 'VOUCHER') {
+                if (paymentMethod !== 'CASH' && paymentMethod !== 'CARD' && paymentMethod !== 'AMEX' && paymentMethod !== 'KLARNA' && type !== 'VOUCHER') {
                     setPaymentType('OTHER');
                     setOtherPaymentType(paymentMethod);
                 } else {
@@ -402,6 +403,9 @@ const AddItemNew = (props) => {
                     <div className={`${styles.optionWrapper} ${paymentType === "AMEX" ? styles.isSelected : ""} `} onClick={() => setPaymentType("AMEX")}>
                         <div>{paymentMethodIcons.AMEX}</div>
                         <div>AMEX</div>
+                    </div>
+                    <div className={`${styles.optionWrapper} ${paymentType === "KLARNA" ? styles.isSelected : ""} `} onClick={() => setPaymentType("KLARNA")}>
+                        <div>{paymentMethodIcons.KLARNA}</div>
                     </div>
                     <div className={`${styles.optionWrapper} ${paymentType === "OTHER" ? styles.isSelected : ""} `} onClick={() => setPaymentType("OTHER")} style={{ marginRight: "0px" }}>
                         {"Other"}

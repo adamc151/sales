@@ -19,6 +19,7 @@ const paymentMethodIcons = {
   CASH: <FaMoneyBillAlt color={"#53a957"} />,
   CARD: <FaCreditCard color={"#d5ad43"} />,
   AMEX: <FaCcAmex color={"#016fcf"} />,
+  KLARNA: <div className={styles.klarnaIcon} />,
 };
 
 

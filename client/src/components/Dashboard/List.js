@@ -12,6 +12,7 @@ const paymentMethodIcons = {
     CASH: <FaMoneyBillAlt color={"#53a957"} size={"20px"} style={{ 'marginRight': '16px' }} />,
     CARD: <FaCreditCard color={"#d5ad43"} size={"20px"} style={{ 'marginRight': '16px' }} />,
     AMEX: <FaCcAmex color={"#016fcf"} size={"20px"} style={{ 'marginRight': '16px' }} />,
+    KLARNA: <div className={styles.klarnaIcon} />,
     VOUCHER: <MdLocalHospital size={"18px"} style={{ 'marginRight': '16px' }} />,
     DAILY: <FaHistory size={"18px"} style={{ 'marginRight': '16px' }} />,
     OTHER: <span style={{ width: '20px', height: '20px', 'marginRight': '16px' }} />,
@@ -58,6 +59,13 @@ const List = (props) => {
                                 <span className={styles.paymentTypeText}>AMEX</span>
                             </span>
                             <span>{`${props.data.breakdowns.AMEX.total >= 0 ? '' : '- '} £${Math.abs(props.data.breakdowns.AMEX.total)}`}</span>
+                        </div>
+                        <div className={styles.paymentType}>
+                            <span className={styles.paymentTypeInner}>
+                                <span className={styles.paymentTypeIcon}>{paymentMethodIcons.KLARNA}</span>
+                                <span className={styles.paymentTypeText}>KLARNA</span>
+                            </span>
+                            <span>{`${props.data.breakdowns.KLARNA.total >= 0 ? '' : '- '} £${Math.abs(props.data.breakdowns.KLARNA.total)}`}</span>
                         </div>
                         {props.data.breakdowns.VOUCHER.total ? <div className={styles.paymentType}>
                             <span className={styles.paymentTypeInner}>
