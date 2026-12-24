@@ -19,6 +19,12 @@
   "env": {
     "production": {
       "name": "sale-app-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "venti.app", "custom_domain": true },
+        { "pattern": "www.venti.app", "custom_domain": true }
+      ],
       "durable_objects": {
         "bindings": [{ "name": "API", "class_name": "Api" }]
       },
